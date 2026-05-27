@@ -1,13 +1,14 @@
 # x-scraper-toolkit
 
-Two small tools for reading X (Twitter) without hitting the official API.
+Small tools for reading X (Twitter) and Reddit without hitting their official APIs.
 
 | Tool | What it does | Auth needed? |
 |------|--------------|--------------|
 | `fxtweet.py` | Fetch a **single tweet** as clean JSON (text, author, engagement, full article body for long-form notes). | No |
 | `x_profile.py` | Scrape the **public timeline** of any X handle (recent posts with text, relative date, engagement) by driving a logged-in Chrome session via `agent-browser`. | Yes — logged-in browser |
+| `reddit_fetch.py` | Fetch Reddit threads, search results, or subreddit top posts as markdown via Reddit's public `.json` endpoint. Supports batch URLs and deep-fetch (full comment trees for top-N results). | No |
 
-Both are plug-and-play. No API keys, no dev accounts, no paid services.
+All plug-and-play. No API keys, no dev accounts, no paid services.
 
 ---
 
@@ -74,7 +75,44 @@ Add `--text-only` to get just the body:
 python fxtweet.py 1234567890123456789 --text-only
 ```
 
-### 2. Scrape a handle's recent timeline
+### 2. Reddit — thread, search, or subreddit top
+
+Single thread with full comment tree:
+
+```bash
+python reddit_fetch.py --url https://www.reddit.com/r/Python/comments/xxx/some-slug/
+```
+
+Search across all of Reddit (or restrict to a sub):
+
+```bash
+python reddit_fetch.py --query "claude code tips" --t week --limit 25
+python reddit_fetch.py --query "rate limit" --subreddit ClaudeAI --t month
+```
+
+Top posts from a subreddit:
+
+```bash
+python reddit_fetch.py --subreddit Python --t day --limit 25
+```
+
+Deep mode — also pull full comment trees for the top N results:
+
+```bash
+python reddit_fetch.py --query "best ide for python" --deep --deep-n 5
+```
+
+Batch — one URL per line in a file:
+
+```bash
+python reddit_fetch.py --urls-file my-threads.txt
+```
+
+Output: markdown saved to `./out/YYYY-MM-DD-reddit-<slug>.md`, also echoed to stdout (suppress with `--quiet`). Override path with `--out my-file.md`.
+
+Reddit rate-limits to ~60 req/min/IP — the script sleeps 2s between requests automatically. A generic User-Agent will get 429'd; the script ships with a unique one.
+
+### 3. Scrape an X handle's recent timeline
 
 ```bash
 python x_profile.py elonmusk
